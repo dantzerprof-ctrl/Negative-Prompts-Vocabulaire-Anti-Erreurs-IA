@@ -1,0 +1,1490 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Negative Prompts — Vocabulaire Anti-Erreurs IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Familjen+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0c;
+  --bg2: #0f0f12;
+  --surface: #141418;
+  --surface2: #1a1a20;
+  --surface3: #1f1f27;
+  --border: #252530;
+  --border2: #2e2e3c;
+
+  --txt: #d4d4e0;
+  --txt-mid: #8888a0;
+  --txt-dim: #55556a;
+  --txt-muted: #38384a;
+
+  --kling: #ff6b35;
+  --kling-glow: rgba(255,107,53,0.15);
+  --kling-border: rgba(255,107,53,0.3);
+
+  --veo: #00d4aa;
+  --veo-glow: rgba(0,212,170,0.12);
+  --veo-border: rgba(0,212,170,0.28);
+
+  --canvas: #b44fff;
+  --canvas-glow: rgba(180,79,255,0.12);
+  --canvas-border: rgba(180,79,255,0.28);
+
+  --banana: #ffd166;
+  --banana-glow: rgba(255,209,102,0.1);
+  --banana-border: rgba(255,209,102,0.28);
+
+  --mj: #4fc3f7;
+  --mj-glow: rgba(79,195,247,0.1);
+  --mj-border: rgba(79,195,247,0.28);
+
+  --danger: #ff3b3b;
+  --warn: #ffaa00;
+  --ok: #39d353;
+
+  --scanline: rgba(255,255,255,0.015);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: 'Familjen Grotesk', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* CRT scanlines */
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    var(--scanline) 2px,
+    var(--scanline) 4px
+  );
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 3rem 2rem 0;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.header-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 80% at 20% 50%, rgba(255,59,59,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 80% 30%, rgba(255,107,53,0.03) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.header-inner {
+  position: relative;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-bottom: 2rem;
+}
+
+.header-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--danger);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.header-tag::before {
+  content: '⬛';
+  font-size: 0.5rem;
+  animation: blink 1.2s step-end infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+h1 {
+  font-family: 'Familjen Grotesk', sans-serif;
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.5rem;
+  color: #fff;
+}
+
+h1 .strike {
+  position: relative;
+  color: var(--danger);
+}
+
+h1 .strike::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  top: 52%;
+  height: 3px;
+  background: var(--danger);
+  border-radius: 2px;
+}
+
+.subtitle {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--txt-mid);
+  letter-spacing: 0.04em;
+  margin-bottom: 2rem;
+}
+
+/* ── PLATFORM LEGEND ── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--txt-mid);
+  background: var(--surface);
+  user-select: none;
+  letter-spacing: 0.05em;
+}
+
+.legend-item:hover { color: var(--txt); border-color: var(--txt-dim); }
+.legend-item.active { color: #fff; background: var(--surface2); border-color: var(--txt-dim); }
+.legend-item[data-filter="kling"].active { border-color: var(--kling); color: var(--kling); background: var(--kling-glow); }
+.legend-item[data-filter="veo"].active { border-color: var(--veo); color: var(--veo); background: var(--veo-glow); }
+.legend-item[data-filter="canvas"].active { border-color: var(--canvas); color: var(--canvas); background: var(--canvas-glow); }
+.legend-item[data-filter="banana"].active { border-color: var(--banana); color: var(--banana); background: var(--banana-glow); }
+.legend-item[data-filter="mj"].active { border-color: var(--mj); color: var(--mj); background: var(--mj-glow); }
+
+.dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+/* ── SEARCH + TOOLS ROW ── */
+.toolbar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.search-wrap {
+  flex: 1;
+  min-width: 220px;
+  position: relative;
+}
+
+.search-wrap::before {
+  content: '//';
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--txt-dim);
+  pointer-events: none;
+}
+
+.search-wrap input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--txt);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  padding: 0.6rem 1rem 0.6rem 2.2rem;
+  outline: none;
+  transition: border-color 0.15s;
+  border-radius: 2px;
+  letter-spacing: 0.02em;
+}
+
+.search-wrap input:focus { border-color: var(--danger); }
+.search-wrap input::placeholder { color: var(--txt-muted); }
+
+/* severity filter */
+.severity-btns {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.sev-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--txt-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  border-radius: 2px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.sev-btn:hover { color: var(--txt); border-color: var(--txt-dim); }
+.sev-btn.active { background: var(--surface3); color: #fff; }
+.sev-btn[data-sev="critical"].active { border-color: var(--danger); color: var(--danger); }
+.sev-btn[data-sev="common"].active { border-color: var(--warn); color: var(--warn); }
+.sev-btn[data-sev="style"].active { border-color: var(--ok); color: var(--ok); }
+
+/* ── MAIN ── */
+main {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 5rem;
+}
+
+/* ── SECTION ── */
+.section { margin-bottom: 3rem; }
+.section.hidden { display: none; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.section-header::before {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 4rem;
+  height: 1px;
+  background: var(--danger);
+}
+
+.section-icon {
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+.section-title {
+  font-family: 'Familjen Grotesk', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--txt-mid);
+}
+
+.section-sub {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--txt-dim);
+  letter-spacing: 0.05em;
+  margin-left: 0.25rem;
+}
+
+.section-count {
+  margin-left: auto;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--txt-muted);
+}
+
+/* ── GRID ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0.45rem;
+}
+
+/* ── CARD ── */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid transparent;
+  padding: 0.8rem 1rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.card:hover { background: var(--surface2); transform: translateY(-1px); }
+.card:hover::before { opacity: 1; }
+
+/* severity top border */
+.card.sev-critical { border-top-color: var(--danger); }
+.card.sev-common { border-top-color: var(--warn); }
+.card.sev-style { border-top-color: var(--ok); }
+
+/* platform glow on hover */
+.card.kling:hover { box-shadow: 0 4px 24px var(--kling-glow), inset 0 0 0 1px var(--kling-border); }
+.card.veo:hover { box-shadow: 0 4px 24px var(--veo-glow), inset 0 0 0 1px var(--veo-border); }
+.card.canvas:hover { box-shadow: 0 4px 24px var(--canvas-glow), inset 0 0 0 1px var(--canvas-border); }
+.card.banana:hover { box-shadow: 0 4px 24px var(--banana-glow), inset 0 0 0 1px var(--banana-border); }
+.card.mj:hover { box-shadow: 0 4px 24px var(--mj-glow), inset 0 0 0 1px var(--mj-border); }
+.card.all:hover { box-shadow: 0 4px 24px rgba(255,255,255,0.03), inset 0 0 0 1px var(--border2); }
+
+/* card top row */
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+/* severity pill */
+.sev-pill {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.52rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+  letter-spacing: 0.1em;
+  flex-shrink: 0;
+}
+
+.sev-pill.critical { background: rgba(255,59,59,0.15); color: var(--danger); border: 1px solid rgba(255,59,59,0.3); }
+.sev-pill.common { background: rgba(255,170,0,0.12); color: var(--warn); border: 1px solid rgba(255,170,0,0.3); }
+.sev-pill.style { background: rgba(57,211,83,0.1); color: var(--ok); border: 1px solid rgba(57,211,83,0.25); }
+
+/* term */
+.card-term {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  text-decoration: line-through;
+  text-decoration-color: rgba(255,59,59,0.5);
+  text-decoration-thickness: 2px;
+}
+
+.card-fr {
+  font-family: 'Familjen Grotesk', sans-serif;
+  font-size: 0.85rem;
+  color: var(--txt-mid);
+  margin: 0.2rem 0 0.4rem;
+  font-style: italic;
+}
+
+.card-why {
+  font-family: 'Familjen Grotesk', sans-serif;
+  font-size: 0.78rem;
+  color: var(--txt-dim);
+  line-height: 1.5;
+  margin-bottom: 0.5rem;
+}
+
+/* alternative */
+.card-alt {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--ok);
+  background: rgba(57,211,83,0.06);
+  border: 1px solid rgba(57,211,83,0.15);
+  border-left: 2px solid var(--ok);
+  padding: 0.3rem 0.5rem;
+  margin-top: 0.3rem;
+  line-height: 1.5;
+}
+
+.card-alt::before {
+  content: '→ USE: ';
+  opacity: 0.6;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+}
+
+/* badges */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  max-width: 120px;
+}
+
+.badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.5rem;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 1px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.badge.kling { background: var(--kling-glow); color: var(--kling); border: 1px solid var(--kling-border); }
+.badge.veo { background: var(--veo-glow); color: var(--veo); border: 1px solid var(--veo-border); }
+.badge.canvas { background: var(--canvas-glow); color: var(--canvas); border: 1px solid var(--canvas-border); }
+.badge.banana { background: var(--banana-glow); color: var(--banana); border: 1px solid var(--banana-border); }
+.badge.mj { background: var(--mj-glow); color: var(--mj); border: 1px solid var(--mj-border); }
+
+/* copy hint */
+.copy-hint {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--txt-muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+  letter-spacing: 0.1em;
+}
+
+.card:hover .copy-hint { opacity: 1; }
+
+.card.copied {
+  border-color: var(--ok) !important;
+  background: rgba(57,211,83,0.05) !important;
+}
+
+.card.copied::after {
+  content: '✓ COPIÉ';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(57,211,83,0.06);
+  color: var(--ok);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  pointer-events: none;
+}
+
+/* hidden */
+.card.hidden, .section.hidden { display: none; }
+
+/* ── BUNDLE SECTION ── */
+.bundle-section {
+  margin-bottom: 3rem;
+  padding: 1.5rem;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--danger);
+}
+
+.bundle-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.2rem;
+}
+
+.bundle-title {
+  font-family: 'Familjen Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--txt);
+}
+
+.bundle-desc {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--txt-dim);
+  margin-left: auto;
+}
+
+.bundles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 0.75rem;
+}
+
+.bundle-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.bundle-card:hover { background: var(--surface2); }
+
+.bundle-card-name {
+  font-family: 'Familjen Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #fff;
+  margin-bottom: 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bundle-platform {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.bundle-platform.kling { background: var(--kling-glow); color: var(--kling); border: 1px solid var(--kling-border); }
+.bundle-platform.veo { background: var(--veo-glow); color: var(--veo); border: 1px solid var(--veo-border); }
+.bundle-platform.canvas { background: var(--canvas-glow); color: var(--canvas); border: 1px solid var(--canvas-border); }
+.bundle-platform.banana { background: var(--banana-glow); color: var(--banana); border: 1px solid var(--banana-border); }
+.bundle-platform.mj { background: var(--mj-glow); color: var(--mj); border: 1px solid var(--mj-border); }
+.bundle-platform.all { background: rgba(255,255,255,0.05); color: var(--txt-mid); border: 1px solid var(--border2); }
+
+.bundle-string {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--danger);
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.bundle-copy-hint {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.5rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.52rem;
+  color: var(--txt-muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.bundle-card:hover .bundle-copy-hint { opacity: 1; }
+.bundle-card.copied { border-color: var(--ok) !important; }
+.bundle-card.copied::after {
+  content: '✓ BUNDLE COPIÉ';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(57,211,83,0.08);
+  color: var(--ok);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  pointer-events: none;
+}
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ok);
+  color: #000;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.5rem 1.2rem;
+  border-radius: 2px;
+  letter-spacing: 0.15em;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  z-index: 9998;
+  pointer-events: none;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); }
+
+@media (max-width: 600px) {
+  .grid, .bundles-grid { grid-template-columns: 1fr; }
+  header { padding: 2rem 1rem 0; }
+  .severity-btns { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-bg"></div>
+  <div class="header-inner">
+    <div class="header-tag">NEGATIVE PROMPTS · VOCABULAIRE ANTI-ERREURS</div>
+    <h1>Ce qu'il<br>faut <span class="strike">éviter</span></h1>
+    <p class="subtitle">// Termes à exclure · Erreurs fréquentes · Bundles prêts à copier</p>
+
+    <div class="legend">
+      <div class="legend-item active" data-filter="all">
+        <div class="dot" style="background:linear-gradient(135deg,#ff6b35,#00d4aa,#b44fff,#ffd166,#4fc3f7)"></div>
+        TOUTES
+      </div>
+      <div class="legend-item" data-filter="kling">
+        <div class="dot" style="background:var(--kling)"></div>
+        KLING AI
+      </div>
+      <div class="legend-item" data-filter="veo">
+        <div class="dot" style="background:var(--veo)"></div>
+        VEO 3
+      </div>
+      <div class="legend-item" data-filter="canvas">
+        <div class="dot" style="background:var(--canvas)"></div>
+        OMNI CANVAS
+      </div>
+      <div class="legend-item" data-filter="banana">
+        <div class="dot" style="background:var(--banana)"></div>
+        NANO BANANA
+      </div>
+      <div class="legend-item" data-filter="mj">
+        <div class="dot" style="background:var(--mj)"></div>
+        MIDJOURNEY
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input type="text" id="search" placeholder="search negative terms… ex: blur, watermark, text" autocomplete="off">
+      </div>
+      <div class="severity-btns">
+        <button class="sev-btn active" data-sev="all">TOUT</button>
+        <button class="sev-btn" data-sev="critical">🔴 CRITIQUE</button>
+        <button class="sev-btn" data-sev="common">🟡 FRÉQUENT</button>
+        <button class="sev-btn" data-sev="style">🟢 STYLE</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<div id="toast">COPIÉ</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// DATA
+// severity: 'critical' | 'common' | 'style'
+// platforms: array — 'kling'|'veo'|'canvas'|'banana'|'mj' or ['all']
+// copy: the English negative prompt term
+// alt: what to use instead
+// ═══════════════════════════════════════════════════════════════════════════
+
+const SECTIONS = [
+  {
+    icon: '👁',
+    title: 'Artefacts Visuels & Qualité Image',
+    sub: 'visual artifacts · rendering errors',
+    terms: [
+      {
+        en: 'blurry, blur, out of focus',
+        fr: 'flou / mise au point manquante',
+        why: 'Génère des images/vidéos sans netteté — le modèle interprète "blur" comme une instruction globale',
+        alt: 'sharp focus, crisp details, in focus',
+        sev: 'critical',
+        platforms: ['all']
+      },
+      {
+        en: 'pixelated, low resolution, low res',
+        fr: 'pixélisé / basse résolution',
+        why: 'Entraîne des sorties granuleuses ou dégradées, particulièrement sur Kling et Banana',
+        alt: 'high resolution, 4K, sharp',
+        sev: 'critical',
+        platforms: ['all']
+      },
+      {
+        en: 'watermark, logo, copyright text',
+        fr: 'filigrane / logo / texte de copyright',
+        why: 'Les modèles entraînés sur des images web injectent spontanément des filigranes — à exclure systématiquement',
+        alt: 'clean image, no watermark',
+        sev: 'critical',
+        platforms: ['all']
+      },
+      {
+        en: 'jpeg artifacts, compression artifacts',
+        fr: 'artefacts de compression JPEG',
+        why: 'Produit des blocs et des halos autour des contours — très fréquent sur Midjourney v5/v6',
+        alt: 'uncompressed look, lossless quality',
+        sev: 'common',
+        platforms: ['mj', 'banana', 'canvas']
+      },
+      {
+        en: 'noise, grain, heavy grain',
+        fr: 'bruit numérique / grain excessif',
+        why: 'À distinguer du grain cinématographique souhaité — le "noise" numérique dégrade la lisibilité',
+        alt: 'film grain (si artistique), clean noise-free',
+        sev: 'common',
+        platforms: ['all']
+      },
+      {
+        en: 'overexposed, blown out highlights',
+        fr: 'surexposé / hautes lumières brûlées',
+        why: 'Zones blanches sans détail — perd toute information dans les lumières',
+        alt: 'balanced exposure, preserved highlights',
+        sev: 'common',
+        platforms: ['all']
+      },
+      {
+        en: 'underexposed, too dark, muddy blacks',
+        fr: 'sous-exposé / noirs bouchés',
+        why: 'Zones sombres sans détail — noirs sans profondeur',
+        alt: 'good exposure, lifted shadows',
+        sev: 'common',
+        platforms: ['all']
+      },
+      {
+        en: 'chromatic aberration',
+        fr: 'aberration chromatique non voulue',
+        why: 'Franges colorées parasite aux contours — à exclure sauf si effet vintage intentionnel',
+        alt: 'no chromatic aberration, clean optics',
+        sev: 'style',
+        platforms: ['mj', 'canvas', 'banana']
+      },
+      {
+        en: 'lens distortion, fisheye distortion',
+        fr: 'distorsion de l\'objectif non voulue',
+        why: 'Déformation des lignes droites — à exclure si architecture ou portrait',
+        alt: 'rectilinear lens, no distortion',
+        sev: 'style',
+        platforms: ['all']
+      },
+      {
+        en: 'vignette, dark corners',
+        fr: 'vignettage non voulu',
+        why: 'Bords assombris non intentionnels — peut nuire à la lisibilité de la composition',
+        alt: 'clean edges, even exposure',
+        sev: 'style',
+        platforms: ['mj', 'canvas']
+      },
+    ]
+  },
+  {
+    icon: '🤖',
+    title: 'Apparence "IA" & Artefacts de Synthèse',
+    sub: 'AI artifacts · uncanny valley',
+    terms: [
+      {
+        en: 'uncanny valley, plastic look, waxy skin',
+        fr: 'rendu plastique / effet cire / vallée de l\'étrange',
+        why: 'Peau trop lisse et brillante — très fréquent sur les portraits Midjourney et Kling sans guidance',
+        alt: 'natural skin texture, photorealistic skin pores',
+        sev: 'critical',
+        platforms: ['mj', 'kling', 'banana']
+      },
+      {
+        en: 'extra fingers, missing fingers, deformed hands',
+        fr: 'doigts supplémentaires / mains déformées',
+        why: 'Défaut quasi-universel des modèles — les mains restent un point faible majeur de tous les générateurs',
+        alt: 'correct anatomy, realistic hands, natural fingers',
+        sev: 'critical',
+        platforms: ['all']
+      },
+      {
+        en: 'extra limbs, missing limbs, mutated body',
+        fr: 'membres supplémentaires / manquants / corps mutant',
+        why: 'Anatomie incorrecte — problème d\'espace latent sur les corps entiers',
+        alt: 'correct anatomy, natural body proportions',
+        sev: 'critical',
+        platforms: ['all']
+      },
+      {
+        en: 'deformed face, asymmetrical face, melting face',
+        fr: 'visage déformé / asymétrique / fondu',
+        why: 'Déformation des traits faciaux — particulièrement lors de mouvements rapides sur Kling et Canvas',
+        alt: 'symmetrical face, natural facial features',
+        sev: 'critical',
+        platforms: ['kling', 'canvas', 'banana']
+      },
+      {
+        en: 'floating objects, disconnected elements',
+        fr: 'objets flottants / éléments déconnectés',
+        why: 'Le modèle perd la cohérence spatiale — objets qui n\'adhèrent pas à leur surface',
+        alt: 'grounded objects, physical coherence',
+        sev: 'common',
+        platforms: ['kling', 'veo', 'canvas']
+      },
+      {
+        en: 'morphing, flickering, temporal inconsistency',
+        fr: 'morphing / scintillement / incohérence temporelle',
+        why: 'Vidéo : changements non voulés entre frames — formes qui mutent, textures instables',
+        alt: 'stable frames, temporal consistency, no flickering',
+        sev: 'critical',
+        platforms: ['kling', 'veo', 'canvas', 'banana']
+      },
+      {
+        en: 'clone faces, multiple identical faces',
+        fr: 'visages clonés / visages identiques en arrière-plan',
+        why: 'Le modèle répète le visage principal dans les personnages secondaires ou la foule',
+        alt: 'diverse crowd, unique faces, varied characters',
+        sev: 'common',
+        platforms: ['kling', 'mj', 'canvas']
+      },
+      {
+        en: 'AI generated look, fake, synthetic, CGI',
+        fr: 'rendu IA / faux / synthétique / CGI non voulu',
+        why: 'Signal négatif global — invite le modèle à s\'éloigner de l\'esthétique artificielle évidente',
+        alt: 'photorealistic, authentic, documentary style',
+        sev: 'style',
+        platforms: ['all']
+      },
+      {
+        en: 'wrong text, garbled text, misspelled text',
+        fr: 'texte illisible / texte erroné dans l\'image',
+        why: 'Les modèles génèrent du texte incorrect spontanément — panneaux, enseignes, journaux',
+        alt: 'no text, clean background, no signs',
+        sev: 'critical',
+        platforms: ['all']
+      },
+    ]
+  },
+  {
+    icon: '🎬',
+    title: 'Erreurs de Mouvement & Vidéo',
+    sub: 'motion errors · video artifacts (Kling · Veo · Canvas · Banana)',
+    terms: [
+      {
+        en: 'camera shake, excessive camera movement',
+        fr: 'tremblement de caméra non voulu / mouvement excessif',
+        why: 'Vidéo illisible — les modèles sur-interprètent parfois la dynamique si non contraint',
+        alt: 'smooth camera motion, stabilized, gentle movement',
+        sev: 'critical',
+        platforms: ['kling', 'veo', 'canvas', 'banana']
+      },
+      {
+        en: 'teleportation, jump cut, sudden position change',
+        fr: 'téléportation / saut de position / jump cut non voulu',
+        why: 'Le sujet change de position entre frames sans transition — rupture de continuité',
+        alt: 'smooth motion, continuous movement, no cuts',
+        sev: 'critical',
+        platforms: ['kling', 'veo', 'canvas']
+      },
+      {
+        en: 'jittery motion, stuttering, choppy animation',
+        fr: 'mouvement saccadé / animation hachée',
+        why: 'Problème de fluidité inter-frames — particulièrement sur les courts clips Banana et Canvas',
+        alt: 'fluid motion, smooth animation, 24fps consistent',
+        sev: 'critical',
+        platforms: ['banana', 'canvas', 'kling']
+      },
+      {
+        en: 'reversed motion, unnatural physics',
+        fr: 'mouvement inversé / physique non naturelle',
+        why: 'Cheveux qui tombent vers le haut, eau qui remonte — modèle sans ancrage physique',
+        alt: 'realistic physics, natural gravity, believable motion',
+        sev: 'common',
+        platforms: ['kling', 'veo', 'banana']
+      },
+      {
+        en: 'static background with moving foreground only',
+        fr: 'fond statique avec premier plan animé seulement',
+        why: 'Séparation artificielle des couches — manque de cohérence visuelle',
+        alt: 'integrated scene, consistent motion across layers',
+        sev: 'common',
+        platforms: ['canvas', 'banana']
+      },
+      {
+        en: 'identity drift, character changing mid-video',
+        fr: 'dérive d\'identité / personnage qui change en cours de vidéo',
+        why: 'Le visage ou les vêtements du sujet évoluent entre frames — problème de cohérence Kling',
+        alt: 'consistent character, stable identity throughout',
+        sev: 'critical',
+        platforms: ['kling', 'veo', 'canvas']
+      },
+      {
+        en: 'lip sync errors, mouth not matching audio',
+        fr: 'désynchronisation labiale / bouche en décalage',
+        why: 'Veo 3 génère de l\'audio — préciser cette exclusion évite les décalages son/image',
+        alt: 'natural lip movement, synchronized speech',
+        sev: 'critical',
+        platforms: ['veo']
+      },
+      {
+        en: 'looping artifacts, infinite loop glitch',
+        fr: 'artefacts de boucle / glitch de répétition',
+        why: 'Fin de clip qui ne raccorde pas avec le début — visible sur les exports Canvas',
+        alt: 'clean ending frame, no loop artifacts',
+        sev: 'common',
+        platforms: ['canvas', 'banana']
+      },
+    ]
+  },
+  {
+    icon: '🎨',
+    title: 'Esthétique & Style Non Voulus',
+    sub: 'unwanted aesthetic · style contamination',
+    terms: [
+      {
+        en: 'cartoon, anime, illustration, drawing style',
+        fr: 'style cartoon / anime / illustratif (si photoréalisme voulu)',
+        why: 'Contamination stylistique vers le non-réaliste — à exclure si l\'on veut du naturalisme',
+        alt: 'photorealistic, documentary style, natural',
+        sev: 'common',
+        platforms: ['all']
+      },
+      {
+        en: 'oversaturated, neon colors, unnatural colors',
+        fr: 'couleurs sursaturées / néon / couleurs non naturelles',
+        why: 'Palette criarde et artificielle non voulue — fréquent sur MJ sans guidance colorimétrique',
+        alt: 'natural color palette, muted tones, film accurate colors',
+        sev: 'common',
+        platforms: ['mj', 'canvas', 'banana']
+      },
+      {
+        en: 'flat lighting, no shadows, washed out',
+        fr: 'éclairage plat / sans ombres / délavé',
+        why: 'Absence de profondeur lumineuse — le modèle s\'oriente vers du studio neutre par défaut',
+        alt: 'dramatic lighting, directional light, cast shadows',
+        sev: 'common',
+        platforms: ['all']
+      },
+      {
+        en: 'HDR look, over-processed, tone-mapped',
+        fr: 'rendu HDR / surtraité / tone-mapping agressif',
+        why: 'Style photo de voyage Instagram 2012 — halos autour des contours, contraste artificiel',
+        alt: 'natural dynamic range, filmic, subtle contrast',
+        sev: 'style',
+        platforms: ['mj', 'banana', 'canvas']
+      },
+      {
+        en: 'stock photo look, corporate aesthetic',
+        fr: 'look photo de stock / esthétique corporate',
+        why: 'Compositions génériques, sourires forcés, lumière stérile — résultat impersonnel',
+        alt: 'authentic, candid, editorial photography style',
+        sev: 'style',
+        platforms: ['mj', 'banana', 'kling']
+      },
+      {
+        en: 'bad anatomy, wrong proportions',
+        fr: 'mauvaise anatomie / proportions incorrectes',
+        why: 'Terme générique couvrant corps, visages, architecture déformés',
+        alt: 'correct proportions, natural anatomy, realistic body',
+        sev: 'critical',
+        platforms: ['all']
+      },
+      {
+        en: 'ugly, disgusting, disturbing',
+        fr: 'laid / dégoûtant / perturbant (si non intentionnel)',
+        why: 'Qualifier de négatif les associations de contenu indésirable globalement',
+        alt: 'beautiful, aesthetically pleasing, harmonious',
+        sev: 'style',
+        platforms: ['all']
+      },
+      {
+        en: 'oversimplified, lacking detail',
+        fr: 'trop simplifié / manque de détails',
+        why: 'Sur Midjourney notamment, oriente vers des illustrations épurées plutôt que riches',
+        alt: 'intricate details, highly detailed, rich texture',
+        sev: 'style',
+        platforms: ['mj', 'banana']
+      },
+      {
+        en: 'amateur photography, snapshot, selfie quality',
+        fr: 'photo amateur / snapshot / qualité selfie',
+        why: 'Esthétique téléphone non maîtrisée — à exclure pour un rendu professionnel',
+        alt: 'professional photography, DSLR quality, cinematic',
+        sev: 'style',
+        platforms: ['all']
+      },
+    ]
+  },
+  {
+    icon: '✍️',
+    title: 'Texte & Éléments Parasites',
+    sub: 'text pollution · unwanted elements',
+    terms: [
+      {
+        en: 'subtitles, captions, text overlay',
+        fr: 'sous-titres / légendes / texte en surimpression',
+        why: 'Les modèles vidéo génèrent parfois du texte d\'écran non demandé — particulièrement Veo 3 avec audio',
+        alt: 'clean frame, no text overlay, no subtitles',
+        sev: 'critical',
+        platforms: ['veo', 'kling', 'canvas']
+      },
+      {
+        en: 'signature, artist signature, username',
+        fr: 'signature d\'artiste / nom d\'utilisateur',
+        why: 'Issu de l\'entraînement sur des images signées — Midjourney particulièrement',
+        alt: 'unsigned, clean artwork, no attribution marks',
+        sev: 'common',
+        platforms: ['mj', 'banana']
+      },
+      {
+        en: 'frame, border, decorative frame',
+        fr: 'cadre / bordure décorative non voulue',
+        why: 'Le modèle insère parfois un cadre ornemental autour de la composition',
+        alt: 'frameless, full bleed, edge to edge',
+        sev: 'style',
+        platforms: ['mj', 'canvas', 'banana']
+      },
+      {
+        en: 'timestamp, date overlay',
+        fr: 'horodatage / date en surimpression',
+        why: 'Artefact de photo de surveillance ou appareil photo ancien',
+        alt: 'no date, clean corner, no timestamp',
+        sev: 'common',
+        platforms: ['kling', 'veo']
+      },
+    ]
+  },
+  {
+    icon: '🧑‍🎨',
+    title: 'Spécifiques Midjourney',
+    sub: 'MJ-specific negative prompts',
+    terms: [
+      {
+        en: 'multiple images, collage, grid, triptych',
+        fr: 'images multiples / collage / grille / triptyque',
+        why: 'MJ génère parfois plusieurs vues d\'un même sujet au lieu d\'une scène unifiée',
+        alt: 'single scene, unified composition',
+        sev: 'critical',
+        platforms: ['mj']
+      },
+      {
+        en: 'split image, diptych, panels',
+        fr: 'image divisée / diptyque / panneaux',
+        why: 'Variante de collage — MJ sépare parfois la composition en volets',
+        alt: 'single frame, continuous image',
+        sev: 'common',
+        platforms: ['mj']
+      },
+      {
+        en: 'over-detailed background stealing focus',
+        fr: 'arrière-plan trop détaillé volant l\'attention',
+        why: 'Sur MJ, les backgrounds riches peuvent dominer le sujet principal',
+        alt: 'simple background, bokeh background, plain backdrop',
+        sev: 'style',
+        platforms: ['mj']
+      },
+      {
+        en: 'hyperrealistic but inconsistent style',
+        fr: 'mélange de styles incohérents',
+        why: 'MJ mélange parfois réalisme photo et illustration dans une même image',
+        alt: 'consistent art style, cohesive aesthetic throughout',
+        sev: 'common',
+        platforms: ['mj']
+      },
+      {
+        en: 'busy composition, cluttered scene, chaotic',
+        fr: 'composition surchargée / scène encombrée',
+        why: 'MJ surcharge les scènes complexes — perte de lisibilité du sujet principal',
+        alt: 'clean composition, negative space, minimal background',
+        sev: 'style',
+        platforms: ['mj']
+      },
+      {
+        en: 'generic pose, cliché pose, stock pose',
+        fr: 'pose générique / cliché / pose de stock',
+        why: 'MJ retombe sur des poses standard sans direction précise',
+        alt: 'natural pose, candid, dynamic posture',
+        sev: 'style',
+        platforms: ['mj', 'kling', 'banana']
+      },
+    ]
+  },
+  {
+    icon: '🦾',
+    title: 'Spécifiques Kling AI',
+    sub: 'Kling-specific negative prompts',
+    terms: [
+      {
+        en: 'scene transition, cut, edit',
+        fr: 'transition de scène / coupe / montage dans le clip',
+        why: 'Kling peut insérer des coupes non demandées dans un clip supposément continu',
+        alt: 'single continuous shot, no cuts, seamless',
+        sev: 'critical',
+        platforms: ['kling']
+      },
+      {
+        en: 'camera auto-focus hunting',
+        fr: 'mise au point automatique qui cherche',
+        why: 'Le modèle simule parfois une AF instable — déstabilise la lecture',
+        alt: 'locked focus, manual focus, sharp throughout',
+        sev: 'common',
+        platforms: ['kling']
+      },
+      {
+        en: 'unnecessary zoom, random zoom',
+        fr: 'zoom non demandé / zoom intempestif',
+        why: 'Kling sur-interprète la dynamique et ajoute des zooms automatiques',
+        alt: 'static focal length, no zoom',
+        sev: 'common',
+        platforms: ['kling']
+      },
+      {
+        en: 'subject leaving frame, partial body cut',
+        fr: 'sujet quittant le cadre / corps coupé de façon non voulue',
+        why: 'Le sujet sort partiellement du cadre pendant l\'animation',
+        alt: 'subject centered, full body in frame, keep in frame',
+        sev: 'common',
+        platforms: ['kling']
+      },
+    ]
+  },
+  {
+    icon: '🔉',
+    title: 'Spécifiques Veo 3 (Audio & Dialogue)',
+    sub: 'Veo 3-specific negative prompts — audio generation',
+    terms: [
+      {
+        en: 'background music, score, soundtrack',
+        fr: 'musique de fond / bande originale (si non voulue)',
+        why: 'Veo 3 génère automatiquement de l\'audio — exclure la musique si seul l\'ambiant est souhaité',
+        alt: 'ambient sound only, no music, natural sound',
+        sev: 'common',
+        platforms: ['veo']
+      },
+      {
+        en: 'voiceover, narration, off-screen voice',
+        fr: 'voix off / narration non voulue',
+        why: 'Veo 3 peut générer une narration spontanée sur la vidéo',
+        alt: 'no narration, diegetic sound only',
+        sev: 'common',
+        platforms: ['veo']
+      },
+      {
+        en: 'distorted audio, robotic voice, synthesized speech',
+        fr: 'audio distordu / voix robotique / synthèse vocale évidente',
+        why: 'La génération vocale de Veo 3 peut sonner artificielle si pas guidée',
+        alt: 'natural voice, authentic speech, clear audio',
+        sev: 'critical',
+        platforms: ['veo']
+      },
+      {
+        en: 'audio clipping, sudden silence, abrupt audio cut',
+        fr: 'coupure audio / silence brutal / artefact sonore',
+        why: 'Fin de clip sans continuité sonore',
+        alt: 'smooth audio, natural fade out, continuous ambience',
+        sev: 'common',
+        platforms: ['veo']
+      },
+    ]
+  },
+  {
+    icon: '🍌',
+    title: 'Spécifiques Nano Banana Pro',
+    sub: 'Banana Pro-specific negative prompts',
+    terms: [
+      {
+        en: 'color banding, posterization',
+        fr: 'bandes de couleur / postérisation',
+        why: 'Banana a tendance à créer des transitions de couleur en marches d\'escalier sur les dégradés',
+        alt: 'smooth gradients, natural color transitions',
+        sev: 'common',
+        platforms: ['banana']
+      },
+      {
+        en: 'oversmoothed, airbrushed, overly polished',
+        fr: 'lissage excessif / airbrush / trop poli',
+        why: 'Banana peut sur-lisser les textures et peau — effet plastique indésirable',
+        alt: 'natural texture, skin pores visible, organic surface',
+        sev: 'critical',
+        platforms: ['banana']
+      },
+      {
+        en: 'depth issues, flat space, no depth',
+        fr: 'problème de profondeur / espace plat',
+        why: 'Banana peut aplatir les relations spatiales — manque de parallaxe',
+        alt: 'depth of field, spatial depth, layered space',
+        sev: 'style',
+        platforms: ['banana']
+      },
+    ]
+  },
+  {
+    icon: '🌀',
+    title: 'Spécifiques Omni Canvas',
+    sub: 'Canvas-specific negative prompts',
+    terms: [
+      {
+        en: 'inconsistent lighting between frames',
+        fr: 'éclairage incohérent entre les frames',
+        why: 'Canvas peut faire varier la lumière d\'une frame à l\'autre sans raison',
+        alt: 'consistent lighting, stable illumination',
+        sev: 'critical',
+        platforms: ['canvas']
+      },
+      {
+        en: 'motion zone bleeding into static area',
+        fr: 'zone animée débordant sur les zones statiques',
+        why: 'Le motion brush peut contaminer les zones voisines non sélectionnées',
+        alt: 'contained motion, clean motion boundaries',
+        sev: 'common',
+        platforms: ['canvas']
+      },
+      {
+        en: 'background replacement artifacts, seam visible',
+        fr: 'artefacts de remplacement de fond / couture visible',
+        why: 'Lors de l\'extension ou du changement de fond, des sutures apparaissent',
+        alt: 'seamless background, invisible transition, blended edges',
+        sev: 'common',
+        platforms: ['canvas']
+      },
+    ]
+  },
+];
+
+// ─── BUNDLES ─────────────────────────────────────────────────────────────────
+const BUNDLES = [
+  {
+    name: 'Bundle Universel — Qualité de Base',
+    platform: 'all',
+    desc: 'À coller dans tous les negative prompts, quelle que soit la plateforme',
+    string: 'blurry, low quality, low resolution, watermark, text, signature, extra fingers, deformed hands, bad anatomy, ugly, jpeg artifacts, noise, overexposed, underexposed, pixelated, cropped, out of frame'
+  },
+  {
+    name: 'Bundle Kling AI — Vidéo Stable',
+    platform: 'kling',
+    desc: 'Priorité : continuité, anatomie, mouvement propre',
+    string: 'blurry, flickering, morphing, jittery, camera shake, scene transition, teleportation, identity drift, deformed face, extra fingers, clone faces, unnecessary zoom, subject leaving frame, static background, temporal inconsistency'
+  },
+  {
+    name: 'Bundle Veo 3 — Vidéo & Audio',
+    platform: 'veo',
+    desc: 'Inclut les erreurs audio spécifiques à Veo 3',
+    string: 'blurry, flickering, lip sync errors, background music, voiceover, distorted audio, robotic voice, audio clipping, deformed face, extra fingers, morphing, camera shake, teleportation, watermark, text overlay'
+  },
+  {
+    name: 'Bundle Midjourney — Portrait Réaliste',
+    platform: 'mj',
+    desc: 'Pour portraits et scènes naturalistes sans artefacts MJ',
+    string: 'blurry, multiple images, collage, grid, signature, watermark, overexposed, uncanny valley, plastic skin, waxy, extra fingers, wrong text, oversaturated, stock photo look, split image, bad anatomy, CGI, ugly, deformed'
+  },
+  {
+    name: 'Bundle Omni Canvas — Animation',
+    platform: 'canvas',
+    desc: 'Pour les générations animées et extensions',
+    string: 'flickering, jittery, morphing, inconsistent lighting, motion bleeding, seam visible, background artifacts, deformed face, identity drift, looping artifacts, blurry, watermark, camera shake, teleportation'
+  },
+  {
+    name: 'Bundle Nano Banana Pro',
+    platform: 'banana',
+    desc: 'Anti-lissage, anti-bandes, profondeur préservée',
+    string: 'oversmoothed, airbrushed, color banding, posterization, flat space, jpeg artifacts, noise, watermark, blurry, overexposed, HDR look, plastic look, extra fingers, bad anatomy, stock photo look'
+  },
+  {
+    name: 'Bundle Anatomie — Corps & Visages',
+    platform: 'all',
+    desc: 'Contre tous les défauts anatomiques — universel',
+    string: 'extra fingers, missing fingers, deformed hands, extra limbs, missing limbs, mutated body, deformed face, asymmetrical face, melting face, bad anatomy, wrong proportions, uncanny valley, waxy skin, plastic look, clone faces'
+  },
+  {
+    name: 'Bundle Portrait Cinématographique',
+    platform: 'all',
+    desc: 'Pour des portraits filmiques de haute qualité',
+    string: 'blurry, soft focus, watermark, signature, text, uncanny valley, waxy skin, extra fingers, flat lighting, overexposed, underexposed, noise, jpeg artifacts, stock photo look, amateur photography, bad anatomy, deformed'
+  },
+];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RENDER SECTIONS
+// ═══════════════════════════════════════════════════════════════════════════
+const main = document.getElementById('main');
+
+function getPlatformClass(platforms) {
+  if (platforms.includes('all') || platforms.length >= 4) return 'all';
+  return platforms[0];
+}
+
+function buildBadges(platforms) {
+  if (platforms.includes('all')) return `<div class="badges"><span class="badge all">ALL</span></div>`;
+  return `<div class="badges">${platforms.map(p => `<span class="badge ${p}">${p === 'mj' ? 'MJ' : p === 'banana' ? 'BANANA' : p === 'canvas' ? 'CANVAS' : p.toUpperCase()}</span>`).join('')}</div>`;
+}
+
+function sevLabel(sev) {
+  const map = { critical: '● CRITIQUE', common: '● FRÉQUENT', style: '● STYLE' };
+  return map[sev] || sev;
+}
+
+SECTIONS.forEach((section, idx) => {
+  const sec = document.createElement('div');
+  sec.className = 'section';
+  sec.dataset.sectionIdx = idx;
+
+  sec.innerHTML = `
+    <div class="section-header">
+      <span class="section-icon">${section.icon}</span>
+      <div>
+        <span class="section-title">${section.title}</span>
+        <span class="section-sub">// ${section.sub}</span>
+      </div>
+      <span class="section-count">${section.terms.length}</span>
+    </div>`;
+
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+
+  section.terms.forEach(term => {
+    const cls = getPlatformClass(term.platforms);
+    const card = document.createElement('div');
+    card.className = `card sev-${term.sev} ${cls}`;
+    card.dataset.en = term.en.toLowerCase();
+    card.dataset.fr = term.fr.toLowerCase();
+    card.dataset.sev = term.sev;
+    card.dataset.platforms = term.platforms.join(',');
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-term">${term.en}</div>
+        <span class="sev-pill ${term.sev}">${sevLabel(term.sev)}</span>
+      </div>
+      <div class="card-fr">${term.fr}</div>
+      <div class="card-why">${term.why}</div>
+      ${term.alt ? `<div class="card-alt">${term.alt}</div>` : ''}
+      <div style="margin-top:0.5rem">${buildBadges(term.platforms)}</div>
+      <span class="copy-hint">⎘ copier terme</span>
+    `;
+    card.addEventListener('click', () => copyCard(card, term.en));
+    grid.appendChild(card);
+  });
+
+  sec.appendChild(grid);
+  main.appendChild(sec);
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RENDER BUNDLES
+// ═══════════════════════════════════════════════════════════════════════════
+const bundleSection = document.createElement('div');
+bundleSection.className = 'bundle-section';
+bundleSection.id = 'bundles';
+bundleSection.innerHTML = `
+  <div class="bundle-header">
+    <span style="font-size:1.2rem">📦</span>
+    <span class="bundle-title">Bundles Prêts à l'Emploi</span>
+    <span class="bundle-desc">// Cliquer pour copier la chaîne complète</span>
+  </div>`;
+
+const bundlesGrid = document.createElement('div');
+bundlesGrid.className = 'bundles-grid';
+
+BUNDLES.forEach(bundle => {
+  const bc = document.createElement('div');
+  bc.className = 'bundle-card';
+  bc.innerHTML = `
+    <div class="bundle-card-name">
+      ${bundle.name}
+      <span class="bundle-platform ${bundle.platform}">${bundle.platform === 'all' ? 'ALL' : bundle.platform.toUpperCase()}</span>
+    </div>
+    <div style="font-family:'Space Mono',monospace;font-size:0.58rem;color:var(--txt-dim);margin-bottom:0.5rem;letter-spacing:0.03em">${bundle.desc}</div>
+    <div class="bundle-string">${bundle.string}</div>
+    <span class="bundle-copy-hint">⎘ copier bundle</span>
+  `;
+  bc.addEventListener('click', () => {
+    navigator.clipboard.writeText(bundle.string).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = bundle.string; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    });
+    bc.classList.add('copied');
+    setTimeout(() => bc.classList.remove('copied'), 1200);
+    showToast('BUNDLE COPIÉ');
+  });
+  bundlesGrid.appendChild(bc);
+});
+
+bundleSection.appendChild(bundlesGrid);
+main.insertBefore(bundleSection, main.firstChild);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COPY
+// ═══════════════════════════════════════════════════════════════════════════
+const toast = document.getElementById('toast');
+let toastT;
+
+function showToast(msg) {
+  toast.textContent = msg || 'COPIÉ';
+  toast.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+function copyCard(card, text) {
+  navigator.clipboard.writeText(text).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  });
+  card.classList.add('copied');
+  setTimeout(() => card.classList.remove('copied'), 1100);
+  showToast('COPIÉ');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FILTERS
+// ═══════════════════════════════════════════════════════════════════════════
+let activePlatform = 'all';
+let activeSev = 'all';
+
+document.querySelectorAll('.legend-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activePlatform = btn.dataset.filter;
+    document.querySelectorAll('.legend-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  });
+});
+
+document.querySelectorAll('.sev-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeSev = btn.dataset.sev;
+    document.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  });
+});
+
+document.getElementById('search').addEventListener('input', applyFilters);
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+
+  document.querySelectorAll('.card').forEach(card => {
+    const pMatch = activePlatform === 'all' || card.dataset.platforms.includes(activePlatform);
+    const sMatch = activeSev === 'all' || card.dataset.sev === activeSev;
+    const qMatch = !q || card.dataset.en.includes(q) || card.dataset.fr.includes(q);
+    card.classList.toggle('hidden', !(pMatch && sMatch && qMatch));
+  });
+
+  document.querySelectorAll('.section').forEach(sec => {
+    const visible = [...sec.querySelectorAll('.card')].some(c => !c.classList.contains('hidden'));
+    sec.classList.toggle('hidden', !visible);
+  });
+}
+</script>
+</body>
+</html>
